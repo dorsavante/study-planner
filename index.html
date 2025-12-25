@@ -1,0 +1,213 @@
+<!DOCTYPE html> <html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Life Goes On 🌻</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --yellow:#FFD84D;
+      --yellow-soft:#FFF4C1;
+      --dark:#2E2E2E;
+      --gray:#777;
+    }
+    *{box-sizing:border-box;font-family:'Vazirmatn',sans-serif}
+    body{margin:0;background:linear-gradient(135deg,var(--yellow-soft),#fff);color:var(--dark);min-height:100vh;display:flex;justify-content:center;align-items:center}
+    .app{width:100%;max-width:1200px;padding:24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px}
+    .card{background:#fff;border-radius:24px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,.08)}
+    h1,h2,h3{margin-top:0} h1 span{color:#E6A800}
+    button{background:var(--yellow);border:none;padding:10px 16px;border-radius:14px;font-size:14px;cursor:pointer}
+    button.secondary{background:#eee}
+    .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .timer{font-size:52px;text-align:center;margin:16px 0}
+    input,textarea{width:100%;padding:10px;border-radius:12px;border:1px solid #ddd;margin-bottom:10px}
+    ul{list-style:none;padding:0;margin:0}
+    li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0}
+    li.done{text-decoration:line-through;color:var(--gray)}
+    .quote,.box{background:var(--yellow-soft);padding:14px;border-radius:16px;text-align:center;font-size:14px}
+    .streak strong{font-size:28px;color:#E6A800}
+    @media(max-width:1000px){.app{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- LEFT -->
+  <div class="card">
+    <h1>Life <span>Goes On</span> 🌻</h1>
+    <p>زندگی ادامه داره، حتی وسط کنکور 💛</p>
+    <audio id="bgm" src="music/life-goes-on.mp3" loop></audio>
+    <div class="btns">
+      <button onclick="toggleMusic()">🎧 موزیک</button>
+    </div>
+    <div class="timer" id="timer">25:00</div>
+    <div class="btns">
+      <button onclick="startStudy()">شروع مطالعه</button>
+      <button onclick="startBreak()">استراحت</button>
+      <button class="secondary" onclick="resetTimer()">ریست</button>
+    </div>
+    <div class="box">مطالعه امروز: <strong id="todayHours">0</strong> ساعت ⭐</div>
+    <div class="quote" id="quote"></div>
+    <div class="box">
+      <h3>Countdown تا امتحان ⏳</h3>
+      <input type="date" id="examDate" />
+      <button onclick="setCountdown()">ثبت تاریخ</button>
+      <p id="countdownDisplay"></p>
+    </div>
+  </div>  <!-- TODO -->  <div class="card">
+    <h2>برنامه امروز 📚</h2>
+    <input id="taskInput" placeholder="مثلا: زیست – فصل ۳" />
+    <button onclick="addTask()">اضافه کن</button>
+    <ul id="taskList"></ul>
+  </div>  <!-- RIGHT -->  <div class="card">
+    <h2>پیشرفت و انگیزه 🌱</h2>
+    <div class="streak box">
+      <p>روزهای پشت سر هم مطالعه</p>
+      <strong id="streakCount">0</strong> روز 🔥<br><br>
+      <button onclick="markToday()">امروز درس خوندم</button>
+    </div>
+    <h3>یادداشت تو 💌</h3>
+    <textarea id="loveNote" placeholder="هرچی دوست داری بنویس..."></textarea>
+    <button onclick="saveNote()">ذخیره</button>
+    <h3>ستاره‌های این هفته ⭐</h3>
+    <div id="stars" class="box"></div>
+  </div>
+</div><script>
+/* MUSIC */
+const bgm=document.getElementById('bgm');
+function toggleMusic(){bgm.paused?bgm.play():bgm.pause()}
+
+/* TIMER + STUDY HOURS */
+let time = 1500, interval;
+const todayKey = new Date().toDateString();
+let studySeconds = Number(localStorage.getItem('study-' + todayKey) || 0);
+
+function updateTimer() {
+  document.getElementById('timer').innerText =
+    `${String(Math.floor(time / 60)).padStart(2, '0')}:${String(time % 60).padStart(2, '0')}`;
+
+  document.getElementById('todayHours').innerText =
+    (studySeconds / 3600).toFixed(1);
+}
+
+function startStudy() {
+  start(1500, true);
+}
+
+function startBreak() {
+  start(300, false);
+}
+
+function start(t, count) {
+  clearInterval(interval);
+  time = t;
+  interval = setInterval(() => {
+    time--;
+    if (count) {
+      studySeconds++;
+      localStorage.setItem('study-' + todayKey, studySeconds);
+    }
+    updateTimer();
+    if (time <= 0) {
+      clearInterval(interval);
+      alert('آفرین 🌟');
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  clearInterval(interval);
+  time = 1500;
+  updateTimer();
+}
+
+updateTimer();
+
+
+/* TODO */
+const list=document.getElementById('taskList');
+function saveTasks(){localStorage.setItem('tasks',list.innerHTML)}
+function loadTasks(){list.innerHTML=localStorage.getItem('tasks')||''}
+function addTask() {
+  const input = document.getElementById('taskInput');
+  if (!input.value) return;
+
+  const li = document.createElement('li');
+  li.innerHTML = `<span>${input.value}</span><button>✔</button>`;
+
+  li.querySelector('button').onclick = () => {
+    li.classList.toggle('done');
+    saveTasks();
+  };
+
+  list.appendChild(li);
+  input.value = '';
+  saveTasks();
+}
+
+
+/* STREAK */
+let streak=Number(localStorage.getItem('streak')||0);
+let lastDay=localStorage.getItem('lastDay');
+document.getElementById('streakCount').innerText=streak;
+function markToday(){if(lastDay!==todayKey){streak++;localStorage.setItem('streak',streak);localStorage.setItem('lastDay',todayKey);document.getElementById('streakCount').innerText=streak}}
+
+/* STARS */
+const starsData = JSON.parse(localStorage.getItem('stars') || '{}');
+
+function renderStars() {
+  const box = document.getElementById('stars');
+  box.innerHTML = '';
+  Object.keys(starsData).slice(-7).forEach(d => {
+    box.innerHTML += `${d}: ${'⭐'.repeat(starsData[d])}<br>`;
+  });
+}
+
+if (studySeconds >= 18000) {
+  starsData[todayKey] = 1;
+  localStorage.setItem('stars', JSON.stringify(starsData));
+}
+
+renderStars();
+
+
+/* NOTE */
+const note=document.getElementById('loveNote');note.value=localStorage.getItem('note')||'';
+function saveNote(){localStorage.setItem('note',note.value);alert('ذخیره شد 💛')}
+
+/* QUOTES */
+const quotes=['Life goes on, حتی اگه امروز سخت بود 🌻','تو خیلی قوی‌تر از چیزی هستی که فکر می‌کنی ✨','کنکور می‌گذره، تو می‌مونی 💛'];
+document.getElementById('quote').innerText=quotes[Math.floor(Math.random()*quotes.length)];
+
+/* COUNTDOWN */
+function setCountdown(){
+  const input=document.getElementById('examDate').value;
+  if(!input){alert('لطفاً تاریخ وارد کن');return;}
+  localStorage.setItem('examDate',input);
+  updateCountdown();
+}
+
+function updateCountdown() {
+  const display = document.getElementById('countdownDisplay');
+  const dateStr = localStorage.getItem('examDate');
+  if (!dateStr) {
+    display.innerText = '';
+    return;
+  }
+
+  const exam = new Date(dateStr);
+  const now = new Date();
+  const diff = Math.ceil((exam - now) / (1000 * 60 * 60 * 24));
+
+  display.innerText =
+    diff >= 0
+      ? `تا امتحان ${diff} روز مونده 🕒`
+      : 'امتحان گذشته 🎉';
+}
+
+updateCountdown();
+setInterval(updateCountdown, 60000);
+
+updateCountdown();
+setInterval(updateCountdown, 60000);
+</script></body>
+</html>
